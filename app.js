@@ -209,6 +209,7 @@
       return true;
     });
     box.innerHTML = list.length ? list.map(courseCard).join("") : '<p class="empty">Nessun corso con questi filtri.</p>';
+    box.setAttribute("data-count", String(list.length));
     $("#count").textContent = list.length + (list.length === 1 ? " corso" : " corsi");
   }
   P.corso = function (id) {
@@ -385,7 +386,7 @@
     var c = $('[data-count-for="' + target + '"]'); if (c) c.textContent = shown + (shown === 1 ? " risultato" : " risultati");
   }
   function trA(cells, attrs) { return "<tr" + Object.keys(attrs || {}).map(function (k) { return " data-" + k + '="' + esc(attrs[k]) + '"'; }).join("") + ">" + cells.map(function (c) { return "<td>" + c + "</td>"; }).join("") + "</tr>"; }
-  function minibar(p) { return p == null ? '<span class="meta">—</span>' : '<span class="minibar"><span class="minibar__t"><span style="width:' + p + '%"></span></span><b>' + p + "%</b></span>"; }
+  function minibar(p) { var n = p == null ? 0 : p; return '<span class="minibar"><span class="minibar__t"><span style="width:' + n + '%"></span></span><b>' + n + "%</b></span>"; }
   function splitLuogo(l) { return String(l).split(" – ").join(" · "); }
   function courseHero(c, opts) {
     var st = cStats(c), pct = Math.min(100, Math.round(100 * st.conf / Math.max(1, c.posti)));
@@ -464,10 +465,16 @@
       g += lessonCard("Prossima lezione da tenere", nextLessonFor(teach), '<a class="btn btn--dark" href="#/area/doc-presenze/' + ((nextLessonFor(teach) || {}).c || teach[0] || {}).id + '">Registro presenze</a><a class="btn btn--line" href="#/area/doc-avvisi">Scrivi agli iscritti</a>');
       g += card("I tuoi corsi", '<ul class="ov-list">' + teach.filter(function (c) { return c.stato === "pubblicato"; }).map(function (c) { var st = cStats(c), pct = Math.round(100 * st.conf / c.posti); return '<li><span class="cdot' + (st.conf ? "" : " cdot--off") + '"></span><a href="#/area/doc-corsi/' + c.id + '"><b>' + esc(c.titolo) + '</b><span class="meta">' + esc(c.giorno) + " " + esc(c.ora) + '</span></a><span class="minibar"><span class="minibar__t"><span style="width:' + pct + '%"></span></span><b>' + st.conf + "/" + c.posti + "</b></span></li>"; }).join("") + "</ul>", "ov");
     }
-    g += card("Tessera socio", '<div class="ov-card"><div class="ov-card__qr">' + qrSvg("UNIDEA-TONARA|" + u.tessera + "|" + u.nome + " " + u.cognome + "|SCAD " + u.quotaScadenza) + '</div><div><p class="ov__big">N. ' + esc(u.tessera) + '</p><p class="meta">' + (ok ? "Attiva fino al " + fmt(u.quotaScadenza) : "Scaduta il " + fmt(u.quotaScadenza)) + '</p><a class="btn btn--dark btn--sm" href="#/area/tessera">Apri tessera</a></div></div>', "ov ov-tess");
-    if (!doc) g += lessonCard("Prossima lezione", nextLessonFor(conf), '<button class="btn btn--line" data-act="ics">Aggiungi al calendario</button>');
-    if (!doc || conf.length) g += card("I miei corsi", conf.length ? '<ul class="ov-list">' + conf.map(function (c) { var pc = presPct(c.id, u.id); return '<li><span class="cdot' + (pc ? "" : " cdot--off") + '"></span><a href="#/corso/' + c.id + '"><b>' + esc(c.titolo) + '</b><span class="meta">' + esc(c.giorno) + " " + esc(c.ora) + "</span></a>" + minibar(pc) + "</li>"; }).join("") + "</ul>" + myE.filter(function (e) { return e.stato === "attesa"; }).map(function (e) { return '<p class="ov-wait">' + ico("list") + "In lista d\'attesa per «<b>" + esc(course(e.corsoId).titolo) + "</b>» · posizione " + waitPos(e) + "</p>"; }).join("") : '<p class="empty">Nessun corso.</p><a class="btn btn--line btn--sm" href="#/corsi">Cerca un corso</a>', "ov");
-    g += card("Quota associativa", '<p class="ov__big' + (ok ? " ov__ok" : "") + '">' + (ok ? '<span class="okdot" aria-hidden="true">' + ico("check") + "</span>Attiva" : "Scaduta") + '</p><p class="meta">' + (ok ? "Valida fino al " + fmt(u.quotaScadenza) + ". Il rinnovo si apre a settembre." : "Scaduta il " + fmt(u.quotaScadenza) + ".") + "</p>" + (ok ? '<a class="btn btn--line btn--sm" href="#/area/quota">' + ico("card") + "Pagamenti e donazioni</a>" : '<button class="btn btn--dark" data-act="renew">Rinnova · ' + euro(db.settings.quota) + "</button>"), "ov ov-quota" + (ok ? " is-ok" : " is-off"));
+    var tesseraHtml = card("Tessera socio", '<div class="ov-card"><div class="ov-card__qr">' + qrSvg("UNIDEA-TONARA|" + u.tessera + "|" + u.nome + " " + u.cognome + "|SCAD " + u.quotaScadenza) + '</div><div class="ov-card__body"><p class="ov__big">N. ' + esc(u.tessera) + '</p><p class="meta">' + (ok ? "Attiva fino al " + fmt(u.quotaScadenza) : "Scaduta il " + fmt(u.quotaScadenza)) + '</p><dl class="ov__facts"><div><dt>Socio dal</dt><dd>' + fmt(u.adesione) + '</dd></div><div><dt>Corsi attivi</dt><dd>' + conf.length + '</dd></div><div><dt>Livello</dt><dd>' + esc(u.livello) + "</dd></div></dl><a class=\"btn btn--dark btn--sm\" href=\"#/area/tessera\">Apri tessera</a></div></div>", "ov ov-tess");
+    var quotaHtml = card("Quota associativa", '<p class="ov__big' + (ok ? " ov__ok" : "") + '">' + (ok ? '<span class="okdot" aria-hidden="true">' + ico("check") + "</span>Attiva" : "Scaduta") + '</p><dl class="ov__facts"><div><dt>' + (ok ? "Valida fino al" : "Scaduta il") + '</dt><dd>' + fmt(u.quotaScadenza) + '</dd></div><div><dt>Quota annuale</dt><dd>' + euro(db.settings.quota) + '</dd></div><div><dt>Periodo</dt><dd>' + esc(db.settings.durata) + "</dd></div></dl>" + (ok ? '<p class="meta">Il rinnovo si apre a settembre.</p>' : "") + (ok ? '<a class="btn btn--line btn--sm" href="#/area/quota">' + ico("card") + "Pagamenti e donazioni</a>" : '<button class="btn btn--dark" data-act="renew">Rinnova · ' + euro(db.settings.quota) + "</button>"), "ov ov-quota" + (ok ? " is-ok" : " is-off"));
+    var corsiHtml = card("I miei corsi", conf.length ? '<ul class="ov-list">' + conf.map(function (c) { var pc = presPct(c.id, u.id); return '<li><span class="cdot' + (pc ? "" : " cdot--off") + '"></span><a href="#/corso/' + c.id + '"><b>' + esc(c.titolo) + '</b><span class="meta">' + esc(c.giorno) + " " + esc(c.ora) + "</span></a>" + minibar(pc) + "</li>"; }).join("") + "</ul>" + myE.filter(function (e) { return e.stato === "attesa"; }).map(function (e) { return '<p class="ov-wait">' + ico("list") + "<span>In lista d\'attesa per «<b>" + esc(course(e.corsoId).titolo) + "</b>» · posizione " + waitPos(e) + "</span></p>"; }).join("") : '<p class="empty">Nessun corso.</p><a class="btn btn--line btn--sm" href="#/corsi">Cerca un corso</a>', "ov" + (doc ? " ov-span" : ""));
+    if (doc) {
+      g += tesseraHtml + quotaHtml + (conf.length ? corsiHtml : "");
+    } else {
+      g += tesseraHtml;
+      g += lessonCard("Prossima lezione", nextLessonFor(conf), '<button class="btn btn--line" data-act="ics">Aggiungi al calendario</button>');
+      g += corsiHtml + quotaHtml;
+    }
     var av = [];
     if (db.urgent.attivo && db.urgent.testo) av.push({ t: db.urgent.testo, da: "Segreteria", d: today() });
     db.avvisi.filter(function (a) { return conf.some(function (c) { return c.id === a.corsoId; }) || (doc && myTeach().some(function (c) { return c.id === a.corsoId; })); }).slice(0, 4).forEach(function (a) { av.push({ t: a.testo, da: a.da + " · " + course(a.corsoId).titolo, d: a.data }); });
@@ -484,8 +491,8 @@
   A.profilo = function () {
     var u = me();
     return card("I tuoi dati", '<form class="form" data-form="profilo"><div class="grid2"><label class="fld"><span>Nome</span><input value="' + esc(u.nome) + '" disabled></label><label class="fld"><span>Cognome</span><input value="' + esc(u.cognome) + '" disabled></label></div><label class="fld"><span>Email</span><input name="email" type="email" value="' + esc(u.email) + '" required></label><label class="fld"><span>Telefono</span><input name="tel" value="' + esc(u.tel) + '"></label><label class="fld"><span>Lingua preferita</span><select name="lingua">' + opt("IT", "Italiano", u.lingua) + opt("EN", "English", u.lingua) + '</select></label><button class="btn btn--dark btn--big">Salva modifiche</button></form>') +
-      card("La tua iscrizione", '<dl class="facts"><dt>Stato</dt><dd>' + (quotaOk(u) ? badge("Quota attiva", "ok") : badge("Quota scaduta", "warn")) + "</dd><dt>Livello</dt><dd>" + esc(u.livello) + "</dd><dt>Socio dal</dt><dd>" + fmt(u.adesione) + "</dd><dt>Ruolo sul sito</dt><dd>" + esc(ROLES[u.ruolo]) + "</dd></dl>") +
-      card("I tuoi dati personali", '<div class="btns"><button class="btn btn--line" data-act="my-data">Scarica i miei dati</button><button class="btn btn--line" data-act="delete-request">Chiedi la cancellazione dell\'account</button></div>');
+      '<div class="ov-grid">' + card("La tua iscrizione", '<dl class="facts"><dt>Stato</dt><dd>' + (quotaOk(u) ? badge("Quota attiva", "ok") : badge("Quota scaduta", "warn")) + "</dd><dt>Livello</dt><dd>" + esc(u.livello) + "</dd><dt>Socio dal</dt><dd>" + fmt(u.adesione) + "</dd><dt>Ruolo sul sito</dt><dd>" + esc(ROLES[u.ruolo]) + "</dd></dl>") +
+      card("I tuoi dati personali", '<div class="btns"><button class="btn btn--line" data-act="my-data">Scarica i miei dati</button><button class="btn btn--line" data-act="delete-request">Chiedi la cancellazione dell\'account</button></div>') + "</div>";
   };
   A.tessera = function () {
     var u = me(), ok = quotaOk(u);
@@ -614,7 +621,7 @@
       var d30 = addDaysIso(today(), -30);
       tiles = [["Soci attivi", db.users.filter(function (u) { return u.stato === "attivo"; }).length, "a-soci"], ["Adesioni da approvare", db.users.filter(function (u) { return u.stato === "in attesa"; }).length, "a-soci"], ["Incassi ultimi 30 giorni", euro(db.payments.filter(function (p) { return p.data >= d30 && p.stato === "Pagato"; }).reduce(function (s, p) { return s + Number(p.importo); }, 0)), "a-pagamenti"], ["Donazioni senza ricevuta", db.donations.filter(function (d) { return !d.ricevuta; }).length, "a-donazioni"]].concat(tiles);
     }
-    return pageHead(crumb, "Ciao, " + esc(me().nome), adm ? "Il punto della situazione per l'Admin: soci, incassi e attività da seguire." : SUBS.cruscotto) + '<div class="tiles">' + tiles.map(function (t) { return '<a class="tile" href="#/area/' + t[2] + '"><b>' + t[1] + "</b><span>" + t[0] + "</span></a>"; }).join("") + "</div>" + card("Prossime lezioni", tbl(["Data", "Ora", "Corso", "Iscritti"], next.slice(0, 6).map(function (x) { return tr([fmtDay(x.l.date), esc(x.c.ora), esc(x.c.titolo), cStats(x.c).conf + "/" + x.c.posti]); }))) + card("Iscrizioni per corso", tbl(["Corso", "Iscritti", "Lista d'attesa"], publicCourses().map(function (c) { var s = cStats(c); return tr([esc(c.titolo), s.conf + "/" + c.posti, s.att.length]); })));
+    return pageHead(crumb, "Ciao, " + esc(me().nome), adm ? "Il punto della situazione per l'Admin: soci, incassi e attività da seguire." : SUBS.cruscotto) + '<div class="tiles tiles--' + tiles.length + '">' + tiles.map(function (t) { return '<a class="tile" href="#/area/' + t[2] + '"><b>' + t[1] + "</b><span>" + t[0] + "</span></a>"; }).join("") + "</div>" + card("Prossime lezioni", tbl(["Data", "Ora", "Corso", "Iscritti"], next.slice(0, 6).map(function (x) { return tr([fmtDay(x.l.date), esc(x.c.ora), esc(x.c.titolo), cStats(x.c).conf + "/" + x.c.posti]); }))) + card("Iscrizioni per corso", tbl(["Corso", "Iscritti", "Lista d'attesa"], publicCourses().map(function (c) { var s = cStats(c); return tr([esc(c.titolo), s.conf + "/" + c.posti, s.att.length]); }), "tbl--end2"));
   };
   A["g-corsi"] = function (p) {
     if (p[0]) return courseForm(p[0] === "nuovo" ? null : course(p[0]));
