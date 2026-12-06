@@ -424,10 +424,32 @@
     courses.forEach(function (c) { if (c.stato !== "pubblicato") return; lessons(c).forEach(function (l) { if (l.date >= today() && !l.annullata && (!best || l.date < best.l.date)) best = { c: c, l: l }; }); });
     return best;
   }
+
+  function ico(name) {
+    var p = {
+      cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3.5v4M16 3.5v4"/>',
+      clock: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4.2l3 1.8"/>',
+      pin: '<path d="M12 21s-6.5-5.8-6.5-11a6.5 6.5 0 1 1 13 0c0 5.2-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.2"/>',
+      building: '<path d="M4 21h16M6 21V7.5l6-3.5 6 3.5V21M10 21v-4h4v4M9 10.5h.01M12 10.5h.01M15 10.5h.01M9 14.5h.01M12 14.5h.01M15 14.5h.01"/>',
+      megaphone: '<path d="M3.5 10.5v3h2.2L14 17.5V6.5L5.7 10.5H3.5z"/><path d="M14 8.8c1.5.7 2.5 1.9 2.5 3.2s-1 2.5-2.5 3.2"/><path d="M6 14.5V17a2 2 0 0 0 2 2h.8"/>',
+      grid: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/>',
+      cert: '<circle cx="12" cy="9" r="5"/><path d="M8.2 13.2 7 21l5-2.2L17 21l-1.2-7.8"/>',
+      folder: '<path d="M3.5 7.5A1.5 1.5 0 0 1 5 6h4.2l1.6 2H19a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 20H5a1.5 1.5 0 0 1-1.5-1.5v-11z"/>',
+      doc: '<path d="M7 3.5h8.2L19.5 8v12.5a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1z"/><path d="M15 3.5V8h4.5M9 12.5h6M9 16h4"/>',
+      card: '<rect x="2.5" y="5.5" width="19" height="13" rx="2"/><path d="M2.5 10h19"/>',
+      list: '<path d="M9 6.5h11.5M9 12h11.5M9 17.5h11.5"/><path d="M4 6.5h.01M4 12h.01M4 17.5h.01"/>',
+      chevron: '<path d="M9 5.5 15.5 12 9 18.5"/>',
+      camera: '<path d="M4 8.5h3l1.6-2h6.8l1.6 2H20a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 20 19.5H4A1.5 1.5 0 0 1 2.5 18v-8A1.5 1.5 0 0 1 4 8.5z"/><circle cx="12" cy="13.5" r="3.2"/>',
+      users: '<path d="M16 20v-1.4a3.6 3.6 0 0 0-3.6-3.6H7.6A3.6 3.6 0 0 0 4 18.6V20"/><circle cx="10" cy="8" r="3.2"/><path d="M20 20v-1.4a3.2 3.2 0 0 0-2.4-3.1M16.2 4.6a3.2 3.2 0 0 1 0 6.2"/>',
+      check: '<path d="M6.5 12.2 10.2 16 17.5 8.5"/>'
+    };
+    return '<svg class="ico ico--' + name + '" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + (p[name] || "") + "</svg>";
+  }
+  function icoDt(name, label) { return "<dt>" + ico(name) + "<span>" + label + "</span></dt>"; }
   function lessonCard(title, x, actions) {
     if (!x) return card(title, '<p class="empty">Nessuna lezione in programma.</p>', "ov");
     var parts = String(x.c.luogo).split(" – ");
-    return card(title, '<p class="ov__big">' + esc(x.c.titolo) + '</p><dl class="ov__dl"><dt>Giorno</dt><dd>' + fmtDay(x.l.date) + "</dd><dt>Ora</dt><dd>" + esc(x.c.ora) + "</dd><dt>Aula</dt><dd>" + esc(parts[0]) + "</dd><dt>Sede</dt><dd>" + esc(parts[1] || "—") + '</dd></dl><div class="btns">' + actions + "</div>", "ov");
+    return card(title, '<p class="ov__big">' + esc(x.c.titolo) + '</p><dl class="ov__dl">' + icoDt("cal", "Giorno") + "<dd>" + fmtDay(x.l.date) + "</dd>" + icoDt("clock", "Ora") + "<dd>" + esc(x.c.ora) + "</dd>" + icoDt("pin", "Aula") + "<dd>" + esc(parts[0]) + "</dd>" + icoDt("building", "Sede") + "<dd>" + esc(parts[1] || "—") + '</dd></dl><div class="btns">' + actions + "</div>", "ov");
   }
   A.panoramica = function (p, crumb) {
     var u = me(), ok = quotaOk(u), doc = role() === "docente";
@@ -440,17 +462,17 @@
     if (doc) {
       var teach = myTeach();
       g += lessonCard("Prossima lezione da tenere", nextLessonFor(teach), '<a class="btn btn--dark" href="#/area/doc-presenze/' + ((nextLessonFor(teach) || {}).c || teach[0] || {}).id + '">Registro presenze</a><a class="btn btn--line" href="#/area/doc-avvisi">Scrivi agli iscritti</a>');
-      g += card("I tuoi corsi", '<ul class="ov-list">' + teach.filter(function (c) { return c.stato === "pubblicato"; }).map(function (c) { var st = cStats(c); return '<li><a href="#/area/doc-corsi/' + c.id + '"><b>' + esc(c.titolo) + '</b><span class="meta">' + esc(c.giorno) + " " + esc(c.ora) + '</span></a><span class="minibar"><span class="minibar__t"><span style="width:' + Math.round(100 * st.conf / c.posti) + '%"></span></span><b>' + st.conf + "/" + c.posti + "</b></span></li>"; }).join("") + "</ul>", "ov");
+      g += card("I tuoi corsi", '<ul class="ov-list">' + teach.filter(function (c) { return c.stato === "pubblicato"; }).map(function (c) { var st = cStats(c), pct = Math.round(100 * st.conf / c.posti); return '<li><span class="cdot' + (st.conf ? "" : " cdot--off") + '"></span><a href="#/area/doc-corsi/' + c.id + '"><b>' + esc(c.titolo) + '</b><span class="meta">' + esc(c.giorno) + " " + esc(c.ora) + '</span></a><span class="minibar"><span class="minibar__t"><span style="width:' + pct + '%"></span></span><b>' + st.conf + "/" + c.posti + "</b></span></li>"; }).join("") + "</ul>", "ov");
     }
     g += card("Tessera socio", '<div class="ov-card"><div class="ov-card__qr">' + qrSvg("UNIDEA-TONARA|" + u.tessera + "|" + u.nome + " " + u.cognome + "|SCAD " + u.quotaScadenza) + '</div><div><p class="ov__big">N. ' + esc(u.tessera) + '</p><p class="meta">' + (ok ? "Attiva fino al " + fmt(u.quotaScadenza) : "Scaduta il " + fmt(u.quotaScadenza)) + '</p><a class="btn btn--dark btn--sm" href="#/area/tessera">Apri tessera</a></div></div>', "ov ov-tess");
     if (!doc) g += lessonCard("Prossima lezione", nextLessonFor(conf), '<button class="btn btn--line" data-act="ics">Aggiungi al calendario</button>');
-    if (!doc || conf.length) g += card("I miei corsi", conf.length ? '<ul class="ov-list">' + conf.map(function (c) { var pc = presPct(c.id, u.id); return '<li><a href="#/corso/' + c.id + '"><b>' + esc(c.titolo) + '</b><span class="meta">' + esc(c.giorno) + " " + esc(c.ora) + "</span></a>" + minibar(pc) + "</li>"; }).join("") + "</ul>" + myE.filter(function (e) { return e.stato === "attesa"; }).map(function (e) { return '<p class="meta">In lista d\'attesa per «' + esc(course(e.corsoId).titolo) + "» · posizione " + waitPos(e) + "</p>"; }).join("") : '<p class="empty">Nessun corso.</p><a class="btn btn--line btn--sm" href="#/corsi">Cerca un corso</a>', "ov");
-    g += card("Quota associativa", '<p class="ov__big">' + (ok ? "Attiva" : "Scaduta") + '</p><p class="meta">' + (ok ? "Valida fino al " + fmt(u.quotaScadenza) + ". Il rinnovo si apre a settembre." : "Scaduta il " + fmt(u.quotaScadenza) + ".") + "</p>" + (ok ? '<a class="btn btn--line btn--sm" href="#/area/quota">Pagamenti e donazioni</a>' : '<button class="btn btn--dark" data-act="renew">Rinnova · ' + euro(db.settings.quota) + "</button>"), "ov");
+    if (!doc || conf.length) g += card("I miei corsi", conf.length ? '<ul class="ov-list">' + conf.map(function (c) { var pc = presPct(c.id, u.id); return '<li><span class="cdot' + (pc ? "" : " cdot--off") + '"></span><a href="#/corso/' + c.id + '"><b>' + esc(c.titolo) + '</b><span class="meta">' + esc(c.giorno) + " " + esc(c.ora) + "</span></a>" + minibar(pc) + "</li>"; }).join("") + "</ul>" + myE.filter(function (e) { return e.stato === "attesa"; }).map(function (e) { return '<p class="ov-wait">' + ico("list") + "In lista d\'attesa per «<b>" + esc(course(e.corsoId).titolo) + "</b>» · posizione " + waitPos(e) + "</p>"; }).join("") : '<p class="empty">Nessun corso.</p><a class="btn btn--line btn--sm" href="#/corsi">Cerca un corso</a>', "ov");
+    g += card("Quota associativa", '<p class="ov__big' + (ok ? " ov__ok" : "") + '">' + (ok ? '<span class="okdot" aria-hidden="true">' + ico("check") + "</span>Attiva" : "Scaduta") + '</p><p class="meta">' + (ok ? "Valida fino al " + fmt(u.quotaScadenza) + ". Il rinnovo si apre a settembre." : "Scaduta il " + fmt(u.quotaScadenza) + ".") + "</p>" + (ok ? '<a class="btn btn--line btn--sm" href="#/area/quota">' + ico("card") + "Pagamenti e donazioni</a>" : '<button class="btn btn--dark" data-act="renew">Rinnova · ' + euro(db.settings.quota) + "</button>"), "ov ov-quota" + (ok ? " is-ok" : " is-off"));
     var av = [];
     if (db.urgent.attivo && db.urgent.testo) av.push({ t: db.urgent.testo, da: "Segreteria", d: today() });
     db.avvisi.filter(function (a) { return conf.some(function (c) { return c.id === a.corsoId; }) || (doc && myTeach().some(function (c) { return c.id === a.corsoId; })); }).slice(0, 4).forEach(function (a) { av.push({ t: a.testo, da: a.da + " · " + course(a.corsoId).titolo, d: a.data }); });
-    g += card("Avvisi", av.length ? '<ul class="ov-av">' + av.map(function (a) { return '<li><span class="ov-av__dot"></span><div><p>' + esc(a.t) + '</p><span class="meta">' + esc(a.da) + " · " + fmt(a.d) + "</span></div></li>"; }).join("") + "</ul>" : '<p class="empty">Nessun avviso.</p>', "ov");
-    g += card("Scorciatoie", '<div class="ov-sc">' + (doc ? [["doc-corsi", "Corsi e iscritti"], ["doc-materiali", "Materiali"], ["doc-foto", "Proponi foto"]] : [["attestati", "Attestati"], ["materiali", "Materiali"], ["ricevute", "Ricevute"]]).map(function (x) { return '<a href="#/area/' + x[0] + '">' + x[1] + "<span>→</span></a>"; }).join("") + "</div>", "ov");
+    g += card(ico("megaphone") + "Avvisi", av.length ? '<ul class="ov-av">' + av.map(function (a) { return '<li><span class="ov-av__dot"></span><div><p>' + esc(a.t) + '</p><span class="meta">' + esc(a.da) + " · " + fmt(a.d) + "</span></div></li>"; }).join("") + "</ul>" : '<p class="empty">Nessun avviso.</p>', "ov");
+    g += card(ico("grid") + "Scorciatoie", '<div class="ov-sc">' + (doc ? [["doc-corsi", "Corsi e iscritti", "users"], ["doc-materiali", "Materiali", "folder"], ["doc-foto", "Proponi foto", "camera"]] : [["attestati", "Attestati", "cert"], ["materiali", "Materiali", "folder"], ["ricevute", "Ricevute", "doc"]]).map(function (x) { return '<a href="#/area/' + x[0] + '">' + ico(x[2]) + "<span>" + x[1] + "</span>" + ico("chevron") + "</a>"; }).join("") + "</div>", "ov");
     return html + g + "</div>";
   };
   function tbl(head, rows, cls, id) { return '<div class="tbl ' + (cls || "") + '"' + (id ? ' id="' + id + '"' : "") + "><table><thead><tr>" + head.map(function (h) { return "<th>" + h + "</th>"; }).join("") + "</tr></thead><tbody>" + (rows.length ? rows.join("") : '<tr><td colspan="' + head.length + '" class="empty">Nessun elemento.</td></tr>') + "</tbody></table></div>"; }
