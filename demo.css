@@ -685,16 +685,27 @@ body.is-app #app { position: relative; z-index: 0; overflow-x: clip; }
 }
 .ov-grid > .pcard > h3 { margin: 0 0 16px; flex: none; }
 .ov-span { grid-column: 1 / -1; }
-.ov-grid .btns,
-.ov-grid > .pcard > .btn,
-.ov-grid > .pcard > a.btn { margin-top: auto; padding-top: 16px; }
+.ov-foot {
+  margin-top: auto;
+  padding-top: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+.ov-foot .btn {
+  margin-top: 0;
+  min-height: 42px;
+  padding: 8px 18px;
+}
+.ov-grid .btns { margin-top: auto; padding-top: 24px; }
 
 .ov-card {
   display: flex;
   gap: 22px;
-  align-items: stretch;
-  flex: 1;
-  min-height: 0;
+  align-items: flex-start;
+  flex: none;
 }
 .ov-card__qr { width: 112px; flex: none; align-self: flex-start; }
 .ov-card__body {
@@ -703,7 +714,6 @@ body.is-app #app { position: relative; z-index: 0; overflow-x: clip; }
   flex: 1;
   min-width: 0;
 }
-.ov-card__body .btn { margin-top: auto; align-self: flex-start; }
 
 .ov__facts {
   display: grid;
@@ -724,8 +734,6 @@ body.is-app #app { position: relative; z-index: 0; overflow-x: clip; }
 .ov-quota { display: flex; flex-direction: column; }
 .ov-quota .ov__facts { margin-top: 6px; }
 .ov-quota > .meta { margin: 12px 0 0; }
-.ov-quota > .btn,
-.ov-quota > a.btn { margin-top: auto; align-self: flex-start; }
 
 .ov__dl {
   display: grid;
